@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alpha Zone Fitness Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES --- */
+        
+         :root {
+            --primary: #FF0000;
+            --primary-dark: #cc0000;
+            --primary-glow: rgba(255, 0, 0, 0.5);
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --gray: #1a1a1a;
+            --light-gray: #2d2d2d;
+            --text: #ffffff;
+            --text-muted: #cccccc;
+        }
+        /* --- RESET --- */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: auto;
+        }
+        
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        ul {
+            list-style: none;
+        }
+        
+        img {
+            width: 100%;
+            display: block;
+        }
+        /* --- CUSTOM CURSOR (Desktop Only) --- */
+        
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s, width 0.2s, height 0.2s;
+            mix-blend-mode: difference;
+            display: none;
+        }
+        
+        .cursor.hover {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 0, 0, 0.1);
+        }
+        
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+        
+        @media (min-width: 1024px) {
+            .cursor,
+            .cursor-dot {
+                display: block;
+            }
+            body {
+                cursor: none;
+            }
+        }
+        /* --- LOADING SCREEN --- */
+        
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.8s, visibility 0.8s;
+        }
+        
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .loader-content {
+            text-align: center;
+        }
+        
+        .loader-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            animation: pulse 1.5s infinite;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+        
+        .loader-bar {
+            width: 200px;
+            height: 4px;
+            background: #222;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+        
+        .loader-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            animation: load 2.5s ease-in-out forwards;
+            box-shadow: 0 0 20px var(--primary);
+        }
+        
+        @keyframes load {
+            0% {
+                width: 0%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        /* --- LAYOUT UTILITIES --- */
+        
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .section-padding {
+            padding: 80px 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            background: var(--primary);
+            color: var(--text);
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            width: 100%;
+            text-align: center;
+            border-radius: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255, 0, 0, 0.6);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            clip-path: none;
+        }
+        /* --- HEADER --- */
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            transition: all 0.4s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        header.scrolled {
+            padding: 10px 0;
+            box-shadow: 0 5px 30px rgba(255, 0, 0, 0.2);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 2px;
+        }
+        
+        .logo span {
+            color: var(--primary);
+        }
+        
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 350px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--gray) 0%, var(--darker) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            transition: 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+        }
+        
+        .nav-menu.active {
+            right: 0;
+        }
+        
+        .nav-link {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text);
+            transition: 0.3s;
+            position: relative;
+            opacity: 0;
+            transform: translateX(50px);
+        }
+        
+        .nav-menu.active .nav-link {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .nav-menu.active .nav-link:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+        
+        .nav-menu.active .nav-link:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        
+        .nav-menu.active .nav-link:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+        
+        .nav-menu.active .nav-link:nth-child(4) {
+            transition-delay: 0.4s;
+        }
+        
+        .nav-menu.active .nav-link:nth-child(5) {
+            transition-delay: 0.5s;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary);
+        }
+        
+        .hamburger {
+            cursor: pointer;
+            z-index: 1002;
+            width: 30px;
+            height: 30px;
+            position: relative;
+        }
+        
+        .bar {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background-color: var(--text);
+            position: absolute;
+            left: 0;
+            transition: all 0.3s ease-in-out;
+            border-radius: 2px;
+        }
+        
+        .bar:nth-child(1) {
+            top: 5px;
+        }
+        
+        .bar:nth-child(2) {
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .bar:nth-child(3) {
+            bottom: 5px;
+        }
+        
+        .hamburger.active .bar:nth-child(1) {
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+        }
+        
+        .hamburger.active .bar:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active .bar:nth-child(3) {
+            bottom: 50%;
+            transform: translateY(50%) rotate(-45deg);
+        }
+        /* --- HERO SECTION --- */
+        
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.4) 100%);
+        }
+        
+        .hero-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 10px var(--primary);
+            animation: float 15s infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(0deg) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(720deg) scale(0.5);
+            }
+        }
+        /* Tiny Bright Bubbles Animation */
+        
+        .bubble {
+            position: absolute;
+            bottom: -10px;
+            background: rgba(255, 0, 0, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: bubbleFloat 12s infinite ease-in;
+            z-index: 1;
+            box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+        }
+        
+        @keyframes bubbleFloat {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            max-width: 1000px;
+        }
+        
+        .hero-subtitle {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 5px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s forwards 0.5s;
+            text-transform: uppercase;
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+        }
+        
+        .hero-title .line span {
+            display: block;
+            transform: translateY(100%) rotate(-5deg);
+            animation: slideUp 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+        
+        .hero-title .line:nth-child(1) span {
+            animation-delay: 0.8s;
+        }
+        
+        .hero-title .line:nth-child(2) span {
+            animation-delay: 1s;
+            color: var(--primary);
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+        
+        .hero-title .line:nth-child(3) span {
+            animation-delay: 1.2s;
+        }
+        
+        @keyframes slideUp {
+            to {
+                transform: translateY(0) rotate(0);
+            }
+        }
+        
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-text {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s forwards 1.4s;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s forwards 1.6s;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            opacity: 0;
+            animation: fadeInUp 1s forwards 2s, bounce 2s infinite 2s;
+        }
+        
+        @keyframes bounce {
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-15px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-8px);
+            }
+        }
+        
+        .scroll-indicator i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        /* --- SECTIONS GENERAL --- */
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-tag {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary);
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            display: block;
+            text-transform: uppercase;
+        }
+        
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+        /* --- ABOUT --- */
+        
+        .about {
+            background: var(--darker);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .about::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .about-img {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .about-img::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            width: 100%;
+            height: 100%;
+            border: 3px solid var(--primary);
+            z-index: -1;
+            transition: 0.5s;
+            border-radius: 10px;
+        }
+        
+        .about-img img {
+            transition: transform 0.8s;
+            filter: brightness(1.1);
+        }
+        
+        .about-img:hover img {
+            transform: scale(1.05);
+        }
+        
+        .about-text h2 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .about-text h2 span {
+            color: var(--primary);
+        }
+        
+        .about-text p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 20px 10px;
+            background: var(--gray);
+            border-radius: 10px;
+            border: 1px solid #333;
+            transition: all 0.3s;
+        }
+        
+        .stat-box:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Oswald', sans-serif;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        /* --- PROGRAMS --- */
+        
+        .programs {
+            background: var(--gray);
+        }
+        
+        .program-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        .program-card {
+            background: var(--dark);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.4s;
+            border: 1px solid #333;
+            position: relative;
+        }
+        
+        .program-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.2);
+        }
+        
+        .program-img {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .program-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s;
+            filter: brightness(0.95);
+        }
+        
+        .program-card:hover .program-img img {
+            transform: scale(1.1);
+        }
+        
+        .program-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            z-index: 2;
+            transform: scale(0);
+            transition: transform 0.4s;
+        }
+        
+        .program-card:hover .program-icon {
+            transform: scale(1);
+        }
+        
+        .program-info {
+            padding: 25px;
+        }
+        
+        .program-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .program-info p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        /* --- PRICING --- */
+        
+        .pricing {
+            background: var(--darker);
+            position: relative;
+        }
+        
+        .pricing::before {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            left: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .pricing-card {
+            background: linear-gradient(135deg, var(--gray) 0%, var(--dark) 100%);
+            padding: 40px 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #333;
+            position: relative;
+            transition: all 0.4s;
+        }
+        
+        .pricing-card.featured {
+            border: 2px solid var(--primary);
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #222 0%, #1a1a1a 100%);
+        }
+        
+        .pricing-card.featured::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 35px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            transform: rotate(45deg);
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(255, 0, 0, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .pricing-name {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+        
+        .price {
+            font-size: 3.5rem;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 15px 0;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .price span {
+            font-size: 1rem;
+            color: var(--text-muted);
+            position: absolute;
+            top: 10px;
+            right: -35px;
+        }
+        
+        .features-list {
+            text-align: left;
+            margin-bottom: 30px;
+            padding: 0 15px;
+        }
+        
+        .features-list li {
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .features-list li i {
+            color: var(--primary);
+        }
+        
+        .features-list li i.fa-times {
+            color: #555;
+        }
+        /* --- CONTACT --- */
+        
+        .contact {
+            background: linear-gradient(135deg, var(--gray) 0%, var(--dark) 100%);
+            position: relative;
+        }
+        
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact-info-box {
+            background: rgba(26, 26, 26, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+        }
+        
+        .contact-info-box h3 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--text);
+        }
+        
+        .info-item {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .info-item:hover {
+            background: rgba(255, 0, 0, 0.05);
+            border-color: rgba(255, 0, 0, 0.3);
+            transform: translateX(5px);
+        }
+        
+        .info-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        
+        .info-item:hover i {
+            background: var(--primary);
+            color: white;
+            transform: rotate(360deg);
+        }
+        
+        .info-item div h4 {
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+        
+        .info-item div p {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        .contact-form {
+            background: rgba(26, 26, 26, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--dark);
+            border: 2px solid #333;
+            color: white;
+            border-radius: 10px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+        }
+        
+        .form-group label {
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus+label,
+        .form-group input:not(:placeholder-shown)+label,
+        .form-group textarea:focus+label,
+        .form-group textarea:not(:placeholder-shown)+label {
+            top: -10px;
+            left: 15px;
+            font-size: 0.8rem;
+            background: var(--dark);
+            padding: 0 5px;
+            color: var(--primary);
+        }
+        /* --- FOOTER --- */
+        
+        footer {
+            background: #000;
+            padding: 50px 0 25px;
+            border-top: 1px solid #222;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-brand .logo {
+            margin-bottom: 15px;
+            display: inline-block;
+            font-size: 1.8rem;
+        }
+        
+        .footer-brand p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transform: scale(0);
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        
+        .social-links a:hover::before {
+            transform: scale(1);
+        }
+        
+        .social-links a:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .social-links a i {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid #222;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        /* --- ANIMATIONS --- */
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s;
+        }
+        
+        .stagger-item.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* --- DESKTOP MEDIA QUERIES --- */
+        
+        @media (min-width: 768px) {
+            .hero-btns {
+                flex-direction: row;
+            }
+            .btn {
+                width: auto;
+            }
+            .about-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .program-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .pricing-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .contact-wrapper {
+                grid-template-columns: 1fr 1fr;
+            }
+            .footer-content {
+                grid-template-columns: 2fr 1fr 1fr;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .program-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .nav-menu {
+                position: static;
+                width: auto;
+                height: auto;
+                background: transparent;
+                flex-direction: row;
+                box-shadow: none;
+                gap: 30px;
+            }
+            .nav-link {
+                font-size: 1rem;
+                opacity: 1;
+                transform: none;
+            }
+            .hamburger {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+            .pricing-card.featured:hover {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Custom Cursor (Desktop Only) -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+    <!-- Loading Screen -->
+    <div class="loader">
+        <div class="loader-content">
+            <div class="loader-text">Alpha Zone</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Header -->
+    <header>
+        <div class="container nav-container">
+            <a href="#" class="logo">ALPHA <span>ZONE</span></a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#home" class="nav-link">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#programs" class="nav-link">Programs</a></li>
+                    <li><a href="#pricing" class="nav-link">Pricing</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </header>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-particles" id="particles"></div>
+        <div class="hero-content">
+            <p class="hero-subtitle">Strength • Power • Purpose</p>
+            <h1 class="hero-title">
+                <span class="line"><span>FORGE YOUR</span></span>
+                <span class="line"><span>ULTIMATE</span></span>
+                <span class="line"><span>PHYSIQUE</span></span>
+            </h1>
+            <p class="hero-text">Transform your body and mind with elite training programs designed for serious athletes. Join Alpha Zone today.</p>
+            <div class="hero-btns">
+                <a href="#pricing" class="btn">Join Now</a>
+                <a href="#programs" class="btn btn-outline">View Programs</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+    <!-- About Section -->
+    <section id="about" class="section-padding about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-img reveal-left">
+                    <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?q=80&w=1975&auto=format&fit=crop" alt="Gym Interior">
+                </div>
+                <div class="about-text reveal-right">
+                    <span class="section-tag">Who We Are</span>
+                    <h2>BUILT FOR <span>CHAMPIONS</span></h2>
+                    <p>At Alpha Zone, we believe fitness is a lifestyle, not a chore. Our facility is equipped with state-of-the-art machinery and free weights designed to help you reach your peak physical condition.</p>
+                    <p>Whether you are a beginner or a pro athlete, our trainers are here to guide you every step of the way.</p>
+                    <div class="stats-grid">
+                        <div class="stat-box stagger-item">
+                            <span class="stat-number" data-target="500">0</span>
+                            <span class="stat-label">Members</span>
+                        </div>
+                        <div class="stat-box stagger-item">
+                            <span class="stat-number" data-target="25">0</span>
+                            <span class="stat-label">Trainers</span>
+                        </div>
+                        <div class="stat-box stagger-item">
+                            <span class="stat-number" data-target="150">0</span>
+                            <span class="stat-label">Classes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Programs Section -->
+    <section id="programs" class="section-padding programs">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">What We Offer</span>
+                <h2 class="section-title">Training Programs</h2>
+            </div>
+            <div class="program-grid">
+                <div class="program-card stagger-item">
+                    <div class="program-img">
+                        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop" alt="Weightlifting">
+                        <div class="program-icon"><i class="fas fa-dumbbell"></i></div>
+                    </div>
+                    <div class="program-info">
+                        <h3>Heavy Lifting</h3>
+                        <p>Focus on raw strength with our dedicated powerlifting zone and expert spotters available 24/7.</p>
+                    </div>
+                </div>
+                <div class="program-card stagger-item">
+                    <div class="program-img">
+                        <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?q=80&w=2070&auto=format&fit=crop" alt="HIIT">
+                        <div class="program-icon"><i class="fas fa-fire"></i></div>
+                    </div>
+                    <div class="program-info">
+                        <h3>HIIT Training</h3>
+                        <p>High-intensity interval training that torches fat, builds endurance, and pushes your limits.</p>
+                    </div>
+                </div>
+                <div class="program-card stagger-item">
+                    <div class="program-img">
+                        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=2070&auto=format&fit=crop" alt="CrossFit">
+                        <div class="program-icon"><i class="fas fa-running"></i></div>
+                    </div>
+                    <div class="program-info">
+                        <h3>Cross Training</h3>
+                        <p>Functional fitness combining weightlifting, gymnastics, and cardio for total transformation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Pricing Section -->
+    <section id="pricing" class="section-padding pricing">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Membership</span>
+                <h2 class="section-title">Choose Your Plan</h2>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card stagger-item">
+                    <div class="pricing-header">
+                        <h3 class="pricing-name">Standard</h3>
+                        <div class="price">Rs.7,500<span>/mo</span></div>
+                    </div>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> Gym Access (6AM-10PM)</li>
+                        <li><i class="fas fa-check"></i> Locker Room Access</li>
+                        <li><i class="fas fa-check"></i> Free WiFi</li>
+                        <li><i class="fas fa-check"></i> 1 Intro PT Session</li>
+                        <li><i class="fas fa-times"></i> Group Classes</li>
+                        <li><i class="fas fa-times"></i> Sauna Access</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline select-plan" data-plan="Standard Plan - Rs.7,5000/mo">Select Plan</a>
+                </div>
+                <div class="pricing-card featured stagger-item">
+                    <div class="pricing-header">
+                        <h3 class="pricing-name">Alpha Pro</h3>
+                        <div class="price">Rs.10,000<span>/mo</span></div>
+                    </div>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> 24/7 Gym Access</li>
+                        <li><i class="fas fa-check"></i> All Group Classes</li>
+                        <li><i class="fas fa-check"></i> Sauna & Spa</li>
+                        <li><i class="fas fa-check"></i> 4 PT Sessions/mo</li>
+                        <li><i class="fas fa-check"></i> Nutrition Plan</li>
+                        <li><i class="fas fa-check"></i> Guest Passes (2/mo)</li>
+                    </ul>
+                    <a href="#contact" class="btn select-plan" data-plan="Alpha Pro Plan - Rs.10,000/mo">Select Plan</a>
+                </div>
+                <div class="pricing-card stagger-item">
+                    <div class="pricing-header">
+                        <h3 class="pricing-name">Elite</h3>
+                        <div class="price">Rs.15,000<span>/mo</span></div>
+                    </div>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check"></i> All Pro Features</li>
+                        <li><i class="fas fa-check"></i> Unlimited PT</li>
+                        <li><i class="fas fa-check"></i> Custom Meal Plans</li>
+                        <li><i class="fas fa-check"></i> Private Locker</li>
+                        <li><i class="fas fa-check"></i> Recovery Treatments</li>
+                        <li><i class="fas fa-check"></i> Priority Booking</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-outline select-plan" data-plan="Elite Plan - Rs.15,000/mo">Select Plan</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Contact Section -->
+    <section id="contact" class="section-padding contact">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Get In Touch</span>
+                <h2 class="section-title">Start Your Journey</h2>
+            </div>
+            <div class="contact-wrapper">
+                <div class="contact-info reveal-left">
+                    <div class="contact-info-box">
+                        <h3>Contact Info</h3>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <h4>Location</h4>
+                                <p>No. 16/1/2 <br>Colombo Street, Kandy</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <h4>Phone</h4>
+                                <p>071 7304 539 / 077 5440 539</p>
+
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h4>Email</h4>
+                                <p>alphazonefitnesscenter@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <h4>Hours</h4>
+                                <p>Mon-Fri: 5AM-11PM<br>Sat-Sun: 7AM-9PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form reveal-right">
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <input type="text" id="name" placeholder=" " required>
+                            <label for="name">Full Name</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder=" " required>
+                            <label for="email">Email Address</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="phone" placeholder=" ">
+                            <label for="phone">Phone Number</label>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="message" placeholder=" " required></textarea>
+                            <label for="message">Your Message</label>
+                        </div>
+                        <input type="hidden" id="selectedPlan" value="">
+                        <button type="submit" class="btn" style="width: 100%;">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">ALPHA <span>ZONE</span></div>
+                    <p>Building champions, one rep at a time. Join the elite community of athletes dedicated to pushing beyond limits.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4 style="margin-bottom: 20px; color: var(--text);">Quick Links</h4>
+                    <ul>
+                        <li style="margin-bottom: 10px;"><a href="#about" style="color: var(--text-muted);">About Us</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#programs" style="color: var(--text-muted);">Programs</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#pricing" style="color: var(--text-muted);">Pricing</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#contact" style="color: var(--text-muted);">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4 style="margin-bottom: 20px; color: var(--text);">Programs</h4>
+                    <ul>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: var(--text-muted);">Powerlifting</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: var(--text-muted);">HIIT Training</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: var(--text-muted);">Cross Training</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: var(--text-muted);">Personal Training</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Alpha Zone Fitness Center. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loader').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Custom Cursor (Desktop Only Logic)
+        if (window.matchMedia("(min-width: 1024px)").matches) {
+            const cursor = document.querySelector('.cursor');
+            const cursorDot = document.querySelector('.cursor-dot');
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                cursorDot.style.left = e.clientX + 'px';
+                cursorDot.style.top = e.clientY + 'px';
+            });
+            document.querySelectorAll('a, button, .program-card, .pricing-card').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+        }
+
+        // Create Particles
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = window.innerWidth < 768 ? 20 : 50;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Create Tiny Bright Bubbles
+        function createBubbles() {
+            const hero = document.querySelector('.hero');
+            const bubbleCount = window.innerWidth < 768 ? 30 : 60;
+
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+
+                // TINY size between 2px and 6px
+                const size = Math.random() * 4 + 2;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+
+                // Random position
+                bubble.style.left = Math.random() * 100 + '%';
+
+                // Random animation delay and duration
+                bubble.style.animationDelay = Math.random() * 12 + 's';
+                bubble.style.animationDuration = (Math.random() * 6 + 8) + 's';
+
+                hero.appendChild(bubble);
+            }
+        }
+        createBubbles();
+
+        // Mobile Menu
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        const navLinks = document.querySelectorAll('.nav-link');
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navMenu.classList.remove('active');
+            });
+        });
+
+        // Header Scroll Effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+        const staggerItems = document.querySelectorAll('.stagger-item');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            const elementVisible = 100;
+            revealElements.forEach((element) => {
+                const elementTop = element.getBoundingClientRect().top;
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+            staggerItems.forEach((item, index) => {
+                const itemTop = item.getBoundingClientRect().top;
+                if (itemTop < windowHeight - elementVisible) {
+                    setTimeout(() => {
+                        item.classList.add('active');
+                    }, index * 100);
+                }
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Number Counter Animation
+        const statsSection = document.querySelector('.stats-grid');
+        const counters = document.querySelectorAll('.stat-number');
+        let started = false;
+        window.addEventListener('scroll', () => {
+            if (statsSection && window.scrollY + window.innerHeight > statsSection.offsetTop + 100 && !started) {
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-target');
+                    const increment = target / 50;
+                    const updateCounter = () => {
+                        const c = +counter.innerText;
+                        if (c < target) {
+                            counter.innerText = Math.ceil(c + increment);
+                            setTimeout(updateCounter, 30);
+                        } else {
+                            counter.innerText = target + "+";
+                        }
+                    };
+                    updateCounter();
+                });
+                started = true;
+            }
+        });
+
+        // Plan Selection
+        const selectPlanButtons = document.querySelectorAll('.select-plan');
+        const selectedPlanInput = document.getElementById('selectedPlan');
+
+        selectPlanButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const plan = this.getAttribute('data-plan');
+                selectedPlanInput.value = plan;
+                document.getElementById('contact').scrollIntoView({
+                    behavior: 'smooth'
+                });
+                const originalText = this.innerText;
+                this.innerText = 'Selected! ✓';
+                this.style.background = '#25D366';
+                setTimeout(() => {
+                    this.innerText = originalText;
+                    this.style.background = '';
+                }, 2000);
+            });
+        });
+
+        // Form Submission - Send to WhatsApp
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const message = document.getElementById('message').value;
+            const selectedPlan = selectedPlanInput.value;
+
+            // Your WhatsApp number (replace with your actual number)
+            const whatsappNumber = '+94717304539';
+
+            // Construct the message
+            let whatsappMessage = `*New Inquiry from Alpha Zone Website*%0A%0A`;
+            whatsappMessage += `*Name:* ${name}%0A`;
+            whatsappMessage += `*Email:* ${email}%0A`;
+            whatsappMessage += `*Phone:* ${phone}%0A`;
+
+            if (selectedPlan) {
+                whatsappMessage += `*Selected Plan:* ${selectedPlan}%0A`;
+            }
+
+            whatsappMessage += `%0A*Message:*%0A${message}`;
+
+            // Create WhatsApp URL
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+
+            // Open WhatsApp
+            window.open(whatsappURL, '_blank');
+
+            // Reset form
+            this.reset();
+            selectedPlanInput.value = '';
+
+            // Show success feedback
+            const btn = this.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = 'Redirecting to WhatsApp...';
+            btn.style.background = '#25D366';
+
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = '';
+            }, 3000);
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
